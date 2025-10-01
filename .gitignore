@@ -8,8 +8,13 @@ __pycache__/
 # C extensions
 *.so
 
-# Virtual environment folder
+# Virtual Environment
 venv/
+env/
+ENV/
+.env
+.venv
+.python-version
 
 # Distribution / packaging
 .Python
