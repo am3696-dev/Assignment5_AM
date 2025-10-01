@@ -130,3 +130,33 @@ def test_from_dict_result_mismatch(caplog):
 
     # Assert
     assert "Loaded calculation result 10 differs from computed result 5" in caplog.text
+
+def test_calculation_with_signaling_nan_fails():
+    """
+    Test that performing an operation on a signaling NaN raises an OperationError.
+    """
+    with pytest.raises(OperationError, match="Calculation failed"):
+        # The decimal module raises InvalidOperation when math is performed on an 'sNaN'.
+        # This is caught by the general 'except' block, covering the target line.
+        Calculation(operation="Addition", operand1=Decimal('sNaN'), operand2=Decimal('5'))
+
+def test_str_representation():
+    """Test the __str__ method for a human-readable string representation."""
+    # Arrange: Create a calculation with known values.
+    calc = Calculation(operation="Addition", operand1=Decimal("10"), operand2=Decimal("5"))
+    
+    # Act: Convert the object to a string.
+    str_output = str(calc)
+    
+    # Assert: Check if the string matches the expected format.
+    assert str_output == "Addition(10, 5) = 15"
+
+def test_equality_with_incompatible_type():
+    """Test that comparing a Calculation with an incompatible type returns False."""
+    # Arrange: Create a Calculation instance.
+    calc = Calculation(operation="Addition", operand1=Decimal("2"), operand2=Decimal("3"))
+    
+    # Act & Assert: Compare the Calculation object to an integer.
+    # This triggers the 'return NotImplemented' line in the __eq__ method,
+    # and the result of the expression becomes False.
+    assert (calc == 123) is False
