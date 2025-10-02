@@ -179,3 +179,21 @@ def test_calculator_repl_addition(mock_print, mock_input):
     calculator_repl()
     mock_print.assert_any_call("\nResult: 5")
 
+@patch('app.calculator.Calculator.load_history', side_effect=Exception("test failure"))
+@patch('app.calculator.logging.warning')
+def test_init_load_history_failure(mock_warning, mock_load_history, calculator):
+    # Re-initialize Calculator to trigger __init__ with patched load_history
+    with TemporaryDirectory() as temp_dir:
+        temp_path = Path(temp_dir)
+        config = CalculatorConfig(base_dir=temp_path)
+        calc = Calculator(config=config)  # should hit the exception
+        mock_warning.assert_called_once()
+        assert "test failure" in mock_warning.call_args[0][0]
+
+def test_history_trims_to_max_size():
+    # Create a calculator with max history size of 2
+    config = CalculatorConfig(max_history_size=2)
+    calc = Calculator(config)
+
+
+
